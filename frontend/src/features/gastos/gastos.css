@@ -390,6 +390,11 @@
   fill: #587084;
 }
 
+.gastos-grafico-scroll:focus:not(:focus-visible),
+.gastos-grafico :focus:not(:focus-visible) {
+  outline: none;
+}
+
 .gastos-grafico .recharts-surface:focus-visible {
   outline-offset: -2px;
 }
