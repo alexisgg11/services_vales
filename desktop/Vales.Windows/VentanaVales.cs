@@ -1,11 +1,14 @@
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using System.ComponentModel;
+using System.Diagnostics;
 
 namespace ServicesVales.Windows;
 
 internal sealed class VentanaVales : Form
 {
     private static readonly Uri Portal = new("https://vales.up.railway.app/app/");
+    private static readonly Uri Descarga = new(Portal, "/api/publico/instalador-windows/descargar");
 
     private readonly WebView2 vista = new()
     {
@@ -33,6 +36,7 @@ internal sealed class VentanaVales : Form
     public VentanaVales()
     {
         Text = "Vales";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
         Size = new Size(1180, 780);
         MinimumSize = new Size(360, 540);
         StartPosition = FormStartPosition.CenterScreen;
@@ -75,6 +79,8 @@ internal sealed class VentanaVales : Form
                 navegador = vista.CoreWebView2 ?? throw new InvalidOperationException();
                 navegador.Settings.AreHostObjectsAllowed = false;
                 navegador.Settings.IsWebMessageEnabled = false;
+                var version = typeof(VentanaVales).Assembly.GetName().Version!.ToString(3);
+                navegador.Settings.UserAgent += $" ValesWindows/{version}";
                 navegador.NavigationStarting += ValidarNavegacion;
                 navegador.NavigationCompleted += VerificarCarga;
             }
@@ -91,13 +97,35 @@ internal sealed class VentanaVales : Form
         }
     }
 
-    private static void ValidarNavegacion(object? sender, CoreWebView2NavigationStartingEventArgs e)
+    private void ValidarNavegacion(object? sender, CoreWebView2NavigationStartingEventArgs e)
     {
-        e.Cancel = !Uri.TryCreate(e.Uri, UriKind.Absolute, out var destino)
-                   || destino.Scheme != Portal.Scheme
-                   || destino.IdnHost != Portal.IdnHost
-                   || destino.Port != Portal.Port
-                   || destino.UserInfo.Length != 0;
+        if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var destino)
+            || destino.Scheme != Portal.Scheme
+            || destino.IdnHost != Portal.IdnHost
+            || destino.Port != Portal.Port
+            || destino.UserInfo.Length != 0)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if (destino.AbsolutePath != Descarga.AbsolutePath) return;
+
+        e.Cancel = true;
+        if (!e.IsUserInitiated || e.IsRedirected || destino.Query.Length != 0) return;
+
+        try
+        {
+            using var navegador = Process.Start(new ProcessStartInfo(Descarga.AbsoluteUri)
+            {
+                UseShellExecute = true
+            });
+        }
+        catch (Win32Exception)
+        {
+            MessageBox.Show(this, "No se pudo abrir el enlace de descarga.", "Vales",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void VerificarCarga(object? sender, CoreWebView2NavigationCompletedEventArgs e)

@@ -37,6 +37,7 @@ public class SeguridadConfig {
             "/vales/q/*/verificacion",
             "/api/publico/vales/*",
             "/api/publico/instalador-windows",
+            "/api/publico/instalador-windows/version",
             "/api/publico/instalador-windows/descargar"
           )
           .permitAll()

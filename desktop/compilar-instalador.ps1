@@ -31,4 +31,7 @@ $msiVales = Join-Path $salidaVales $nombreMsiVales
 $copiaVales = "$msiVales.tmp"
 Copy-Item -LiteralPath (Join-Path $empaquetadoVales $nombreMsiVales) -Destination $copiaVales -Force
 [System.IO.File]::Move($copiaVales, $msiVales, $true)
+$archivoVersionVales = Join-Path $salidaVales 'Vales-Windows-x64.version'
+Set-Content -LiteralPath "$archivoVersionVales.tmp" -Value $versionVales -Encoding ascii
+[System.IO.File]::Move("$archivoVersionVales.tmp", $archivoVersionVales, $true)
 Get-Item -LiteralPath $msiVales | Select-Object FullName, Length
