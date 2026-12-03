@@ -2,6 +2,22 @@
 
 Aplicación para gestionar vales de combustible, con siete APIs por módulos en una aplicación Spring Boot y una interfaz React adaptada a teléfonos.
 
+## Acceso al sistema
+
+[Ingresar a Vales en vales.up.railway.app](https://vales.up.railway.app/)
+
+### Usuarios de demostración
+
+| Perfil | Usuario |
+| --- | --- |
+| Operativo de Piura | `demo.operativo.piura` |
+| Jefatura de Piura | `demo.jefe.piura` |
+| Grifo Los Algarrobos | `demo.grifo.algarrobos` |
+| Contabilidad | `demo.contabilidad` |
+| Administración | `demo.admin` |
+
+Usa la contraseña asignada a tu cuenta. Consulta las [cuentas de otras zonales](docs/guia-proyecto.md#cuentas-de-prueba).
+
 ## Instalar y ejecutar
 
 1. Instalar **JDK 17 o superior**, **PostgreSQL 18** con sus herramientas de línea de comandos y **VS Code** con **Extension Pack for Java**.
