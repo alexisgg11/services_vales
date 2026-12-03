@@ -2,7 +2,7 @@
   <Package
     Name="Vales"
     Manufacturer="Services Vales"
-    Version="1.0.0"
+    Version="$(var.ValesVersion)"
     Language="3082"
     Scope="perUser"
     UpgradeCode="935CD1E7-0A2B-4E2C-9E4C-6DCC7B68E5A9">

@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Eye, ChevronLeft, ChevronRight, Fuel, MapPin } from "lucide-react";
+import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/feedback";
 import { State } from "@/components/vales/estado";
-import { ValeCard } from "@/components/vales/TarjetaVale";
+import { datosValeConsumido, ValeCard } from "@/components/vales/TarjetaVale";
 import { money, date, qty } from "@/lib/api";
 import type { Vale } from "@/lib/types";
 export function ValesList({
@@ -104,7 +104,9 @@ export function ValesList({
                           <strong>{money(v.importe_estimado)}</strong>,
                         ],
                       ]
-                    : undefined
+                    : facturacion
+                      ? datosValeConsumido(v)
+                      : undefined
                 }
               />
               {!primaryAction && action && (
@@ -120,16 +122,7 @@ export function ValesList({
         aria-label="Lista de vales"
         tabIndex={0}
       >
-        <table>
-          {facturacion && (
-            <colgroup>
-              {onSelect && <col className="factura-col-seleccion" />}
-              <col />
-              <col className="factura-col-ticket" />
-              <col className="factura-col-consumo" />
-              <col className="factura-col-importe" />
-            </colgroup>
-          )}
+        <table className={facturacion ? "factura-tabla-vales" : undefined}>
           <thead>
             <tr>
               {onSelect && (
@@ -140,7 +133,8 @@ export function ValesList({
               <th className="sticky-code">
                 {vista === "general" ? "Código" : "Vale"}
               </th>
-              {!facturacion && <th>Trabajador</th>}
+              {facturacion && <th>Zonal</th>}
+              <th>Trabajador</th>
               {solicitudes && <th>Centro de costo</th>}
               {!facturacion && <th>Grifo</th>}
               {solicitudes ? (
@@ -188,27 +182,19 @@ export function ValesList({
                 <td className="sticky-code">
                   <button className="code-link" onClick={() => onOpen(v)}>
                     {v.codigo_vale}
-                    <small>
-                      {facturacion && <MapPin aria-hidden="true" />}
-                      {v.zonal}
-                    </small>
-                    {facturacion && (
-                      <small>
-                        <Fuel aria-hidden="true" />
-                        {v.grifo}
-                      </small>
-                    )}
+                    {!facturacion && <small>{v.zonal}</small>}
                     {solicitudes && <small>{date(v.fecha_emision)}</small>}
                   </button>
                 </td>
-                {!facturacion && (
-                  <td>
-                    {v.trabajador}
+                {facturacion && <td>{v.zonal}</td>}
+                <td>
+                  {v.trabajador}
+                  {!facturacion && (
                     <small>
                       {v.placa || (solicitudes ? "Sin unidad móvil" : null)}
                     </small>
-                  </td>
-                )}
+                  )}
+                </td>
                 {solicitudes && (
                   <td>{v.centro_costo || "Sin centro de costo"}</td>
                 )}

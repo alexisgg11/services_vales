@@ -18,13 +18,17 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
 
 $proyectoVales = Join-Path $PSScriptRoot 'Vales.Windows/Vales.Windows.csproj'
+$versionVales = ([xml](Get-Content -Raw -LiteralPath $proyectoVales)).Project.PropertyGroup.Version
 dotnet publish $proyectoVales -c Release -r win-x64 --self-contained true -o $publicacionVales -p:DebugType=None
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $paqueteVales = Join-Path $PSScriptRoot 'Instalador/Vales.Instalador.wixproj'
-dotnet build $paqueteVales -c Release -o $empaquetadoVales "-p:ValesPublicacion=$publicacionVales"
+dotnet build $paqueteVales -c Release -o $empaquetadoVales "-p:ValesPublicacion=$publicacionVales" "-p:ValesVersion=$versionVales"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $nombreMsiVales = 'Vales-Windows-x64.msi'
-Copy-Item -LiteralPath (Join-Path $empaquetadoVales $nombreMsiVales) -Destination (Join-Path $salidaVales $nombreMsiVales) -Force
-Get-Item -LiteralPath (Join-Path $salidaVales $nombreMsiVales) | Select-Object FullName, Length
+$msiVales = Join-Path $salidaVales $nombreMsiVales
+$copiaVales = "$msiVales.tmp"
+Copy-Item -LiteralPath (Join-Path $empaquetadoVales $nombreMsiVales) -Destination $copiaVales -Force
+[System.IO.File]::Move($copiaVales, $msiVales, $true)
+Get-Item -LiteralPath $msiVales | Select-Object FullName, Length

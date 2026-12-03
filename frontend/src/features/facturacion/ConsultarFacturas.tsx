@@ -5,9 +5,12 @@ import { Field } from "@/components/formularios/campos";
 import { ValesList } from "@/components/vales/lista-vales";
 import { Button } from "@/components/ui/button";
 import { Busy, Empty, ErrorText } from "@/components/ui/feedback";
-import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import type { Cuenta, Factura, Vale } from "@/lib/types";
+import {
+  CamposReferenciaFactura,
+  type ReferenciaFactura,
+} from "./CamposReferenciaFactura";
 import { DatosFactura, TotalAsociacion } from "./DatosAsociacion";
 
 interface BusquedaFactura {
@@ -27,7 +30,12 @@ export function ConsultarFacturas({
   proveedores: Cuenta["proveedores"];
   onOpen: (vale: Vale) => void;
 }) {
-  const [referencia, setReferencia] = useState("");
+  const [referencia, setReferencia] = useState<ReferenciaFactura>({
+    serie: "",
+    numero: "",
+  });
+  const serie = referencia.serie.trim();
+  const numero = referencia.numero.trim();
   const [proveedor, setProveedor] = useState("");
   const [busqueda, setBusqueda] = useState<BusquedaFactura>();
   const facturas = useQuery({
@@ -50,30 +58,19 @@ export function ConsultarFacturas({
         className="panel factura-busqueda"
         onSubmit={(e) => {
           e.preventDefault();
-          const numero = referencia.trim().toUpperCase();
-          if (!numero) return;
+          if (!serie || !numero) return;
+          const identificador = `${serie}-${numero}`;
           if (
-            busqueda?.referencia === numero &&
+            busqueda?.referencia === identificador &&
             busqueda.proveedor === proveedor
           ) {
             void facturas.refetch();
           } else {
-            setBusqueda({ referencia: numero, proveedor });
+            setBusqueda({ referencia: identificador, proveedor });
           }
         }}
       >
-        <Field label="Número de factura">
-          <Input
-            value={referencia}
-            onChange={(e) => setReferencia(e.target.value)}
-            placeholder="F001-00002"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            required
-            maxLength={30}
-          />
-        </Field>
+        <CamposReferenciaFactura valor={referencia} onChange={setReferencia} />
         <Field label="Grifo">
           <select
             value={proveedor}
@@ -89,7 +86,7 @@ export function ConsultarFacturas({
         </Field>
         <Button
           className="factura-buscar"
-          disabled={!referencia.trim() || facturas.isFetching}
+          disabled={!serie || !numero || facturas.isFetching}
         >
           <Search aria-hidden="true" /> Buscar
         </Button>
