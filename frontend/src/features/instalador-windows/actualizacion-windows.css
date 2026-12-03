@@ -1,0 +1,41 @@
+.actualizacion-windows {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  padding: 10px 12px 12px 16px;
+  background: var(--card);
+}
+
+.login-form > .actualizacion-windows {
+  margin-top: 12px;
+}
+
+.workspace-main > .actualizacion-windows {
+  width: min(390px, calc(100% - 32px));
+  margin: 12px 16px 0 auto;
+}
+
+.actualizacion-windows-texto {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.actualizacion-windows-texto small {
+  margin-top: 3px;
+}
+
+.actualizacion-windows .actualizacion-windows-cerrar {
+  width: 44px;
+  height: 44px;
+}
+
+.actualizacion-windows-accion {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}

@@ -20,7 +20,9 @@ Usa la contraseña asignada a tu cuenta. Consulta las [cuentas de otras zonales]
 
 ## Aplicación de Windows
 
-En la pantalla de inicio de sesión, **Descargar para Windows** obtiene el [último instalador MSI publicado](https://github.com/alexisgg11/services_vales/releases/latest/download/Vales-Windows-x64.msi). La aplicación instalada abre Vales en su propia ventana y carga la versión desplegada en Railway cada vez que se abre. Requiere Windows x64, Microsoft Edge WebView2 Runtime y conexión a Internet.
+En el navegador, **Descargar para Windows** está en el inicio de sesión y junto a **Actualizar datos** en la cabecera del panel. Ambos accesos entregan el [último instalador MSI publicado](https://github.com/alexisgg11/services_vales/releases/latest/download/Vales-Windows-x64.msi). La aplicación instalada abre Vales en su propia ventana y carga la versión desplegada en Railway cada vez que se abre. Requiere Windows x64, Microsoft Edge WebView2 Runtime y conexión a Internet.
+
+A partir de la versión 1.0.1, al abrir Vales para Windows se consulta la versión publicada del MSI. Si es más reciente, aparece **Descargar actualización**, que abre la descarga en el navegador. La versión 1.0.0 se actualiza una vez desde el enlace del portal para incorporar el aviso.
 
 Para generar el MSI en Windows con el SDK de .NET 10, ejecuta `.\desktop\compilar-instalador.ps1` desde la raíz. El resultado se guarda en `.local/instaladores/Vales-Windows-x64.msi` y se puede descargar desde el arranque local.
 

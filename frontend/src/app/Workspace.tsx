@@ -22,6 +22,8 @@ import { useModal } from "@/components/dialogos/confirmacion";
 import { ValeDetail } from "@/components/vales/DetalleVale";
 import { useValePdf } from "@/components/vales/pdf-provider";
 import Login from "@/features/acceso/Login";
+import { AvisoActualizacionWindows } from "@/features/instalador-windows/AvisoActualizacionWindows";
+import { DescargarWindows } from "@/features/instalador-windows/DescargarWindows";
 import { ApiError, logout } from "@/lib/api";
 import { guardarValor, leerGuardado } from "@/lib/almacenamiento";
 import { detalleValeConsulta, useData, useRefresh } from "@/lib/consultas";
@@ -56,6 +58,13 @@ export default function Workspace() {
       onAuthorize?: (actual: Vale) => void;
     } | null>(null),
     [online, setOnline] = useState(navigator.onLine);
+  const [versionOmitida, setVersionOmitida] = useState<string>();
+  const avisoActualizacion = (
+    <AvisoActualizacionWindows
+      omitida={versionOmitida}
+      onCerrar={setVersionOmitida}
+    />
+  );
   useEffect(() => {
     const hash = () => {
         setRoute(location.hash.slice(2).split("?")[0]);
@@ -103,7 +112,7 @@ export default function Workspace() {
       (context.error instanceof ApiError && context.error.status === 401))
   ) {
     if (context.error instanceof ApiError && context.error.status === 401)
-      return <Login />;
+      return <Login avisoActualizacion={avisoActualizacion} />;
     return (
       <div className="login">
         <section className="panel">
@@ -271,6 +280,7 @@ export default function Workspace() {
           >
             <RefreshCw className={context.isFetching ? "spin" : ""} />
           </Button>
+          <DescargarWindows soloIcono />
           <Button
             variant="ghost"
             size="icon"
@@ -289,6 +299,7 @@ export default function Workspace() {
             <LogOut />
           </Button>
         </header>
+        {avisoActualizacion}
         {!online && (
           <div className="offline">
             <WifiOff />

@@ -8,12 +8,14 @@
     UpgradeCode="935CD1E7-0A2B-4E2C-9E4C-6DCC7B68E5A9">
     <MajorUpgrade DowngradeErrorMessage="Ya hay una versión más reciente de Vales instalada." />
     <MediaTemplate EmbedCab="yes" />
+    <Icon Id="IconoVales" SourceFile="$(sys.SOURCEFILEDIR)..\Vales.Windows\Vales.ico" />
+    <Property Id="ARPPRODUCTICON" Value="IconoVales" />
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLFOLDER" Name="Vales">
         <Component Id="ProgramaVales" Guid="54DB4E55-01F5-4A95-A5BE-01390ED427E0">
           <File Id="EjecutableVales" Source="$(var.ValesPublicacion)\Vales.exe" />
           <Shortcut Id="AccesoVales" Directory="ProgramMenuFolder" Name="Vales"
-            Target="[#EjecutableVales]" WorkingDirectory="INSTALLFOLDER" />
+            Target="[#EjecutableVales]" WorkingDirectory="INSTALLFOLDER" Icon="IconoVales" />
           <RemoveFolder Id="CarpetaVales" On="uninstall" />
           <RegistryValue Root="HKCU" Key="Software\ServicesVales" Name="Instalado"
             Type="integer" Value="1" KeyPath="yes" />
