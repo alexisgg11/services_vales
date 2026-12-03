@@ -130,13 +130,14 @@ export default function Workspace() {
   const active =
     allowed.find((s) => s.id === route)?.id ||
     (mostrarConfiguracion ? "configuracion" : allowed[0]?.id || "documentos");
+  const contabilidad = c.roles.some((r) => r.codigo_rol === "CONTABILIDAD");
+  const nombreServicio = (s: (typeof services)[number]) =>
+    s.id === "facturacion" && !contabilidad ? "Facturas del grifo" : s.name;
+  const servicio = services.find((s) => s.id === active);
   const title =
     active === "configuracion"
       ? "Configuración"
-      : active === "facturacion" &&
-          !c.roles.some((r) => r.codigo_rol === "CONTABILIDAD")
-        ? "Facturas del grifo"
-        : services.find((s) => s.id === active)?.name;
+      : servicio && nombreServicio(servicio);
   const nav = (
     <>
       <a className="brand" href="/app/">
@@ -153,17 +154,12 @@ export default function Workspace() {
           <a
             key={s.id}
             href={"#/+id".replace("+id", s.id)}
-            title={s.name}
+            title={nombreServicio(s)}
             aria-current={active === s.id ? "page" : undefined}
             onClick={() => setMobile(false)}
           >
             <s.icon />
-            <span>
-              {s.id === "facturacion" &&
-              !c.roles.some((r) => r.codigo_rol === "CONTABILIDAD")
-                ? "Facturas del grifo"
-                : s.name}
-            </span>
+            <span>{nombreServicio(s)}</span>
           </a>
         ))}
         {configuracion && (

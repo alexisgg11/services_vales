@@ -18,6 +18,12 @@ Aplicación para gestionar vales de combustible, con siete APIs por módulos en 
 
 Usa la contraseña asignada a tu cuenta. Consulta las [cuentas de otras zonales](docs/guia-proyecto.md#cuentas-de-prueba).
 
+## Aplicación de Windows
+
+En la pantalla de inicio de sesión, **Descargar para Windows** descarga el MSI cuando está disponible. La aplicación instalada abre Vales en su propia ventana y se conecta por HTTPS a `vales.up.railway.app` mediante Microsoft Edge WebView2. Requiere Windows x64, WebView2 Runtime y conexión a Internet.
+
+Para generar el MSI en Windows con el SDK de .NET 10, ejecuta `.\desktop\compilar-instalador.ps1` desde la raíz. El resultado se guarda en `.local/instaladores/Vales-Windows-x64.msi` y se puede descargar desde el arranque local. Para la descarga en Railway, configura `VALES_WINDOWS_INSTALLER_URL` con la URL HTTPS pública del MSI publicado.
+
 ## Instalar y ejecutar
 
 1. Instalar **JDK 17 o superior**, **PostgreSQL 18** con sus herramientas de línea de comandos y **VS Code** con **Extension Pack for Java**.
@@ -55,6 +61,7 @@ El [Dockerfile](Dockerfile) compila React y lo empaqueta con Spring Boot. En Rai
 1. Sube el código, las migraciones de `backend/src/main/resources/db/`, `frontend/package-lock.json`, el Maven Wrapper, los archivos Docker y `.env.example`. Mantén `.env`, `.local/`, las fuentes privadas y las carpetas generadas fuera del repositorio.
 2. Prepara el esquema de PostgreSQL antes de publicar Vales. Para conservar los registros de una instalación, restaura su respaldo en privado y prepara un usuario de conexión con los permisos de `vales_app`. Consulta la [guía de base de datos](docs/base-datos-vales.md).
    - En una base existente, respalda los datos y aplica las migraciones pendientes como propietario antes de desplegar. La [migración 22](backend/src/main/resources/db/migraciones/22-ubicaciones-centros-costo.sql) carga las referencias geográficas de los centros de costo. El modo externo requiere ejecutar estas migraciones por separado.
+   - La [migración 24](backend/src/main/resources/db/migraciones/24-factura-asociada-por-grifo.sql) habilita la asociación por el grifo y la consulta por Contabilidad. Aplícala con el cambio de versión de la aplicación.
 3. Genera un dominio público para Vales y configura estas variables en su servicio. Cambia `Postgres` si el servicio de base de datos tiene otro nombre.
 
    ```dotenv
@@ -79,8 +86,8 @@ Vales toma el puerto de `PORT` en Railway, salvo que se defina `VALES_PORT`. Rai
 | Operativo | `demo.operativo.piura` | Registrar un vale para Los Algarrobos con 2 galones y un vehículo habilitado. |
 | Jefatura | `demo.jefe.piura` | Seleccionar el vale y confirmar su autorización. |
 | Atención | `demo.grifo.algarrobos` | Consultar el vale, verificar DNI `90000001`, registrar 1.50 galones y confirmar. |
-| Grifo | `demo.grifo.algarrobos` | Seleccionar el ticket en Facturas del grifo y emitir la factura simulada. El número y total se generan automáticamente. |
-| Contabilidad | `demo.contabilidad` | Seleccionar el vale usado, elegir la factura y asociar cuando coincidan tickets e importe. Consultar el gasto en el mes del consumo. |
+| Grifo | `demo.grifo.algarrobos` | En Facturas del grifo, seleccionar los vales atendidos, ingresar serie y número del comprobante y confirmar la asociación. |
+| Contabilidad | `demo.contabilidad` | Buscar el número en Consultar factura y revisar sus vales. Consultar el gasto en el mes del consumo. |
 | Administrador | `demo.admin` | Configurar cuentas, roles, tarifas, precios faltantes de contrato y zonales base de vehículos. |
 
 Todas estas cuentas usan la clave inicial de su base de demostración. El emisor puede anular vales propios antes del despacho. PDF del vale muestra el documento y el historial actualizado.
@@ -133,7 +140,7 @@ Las rutas Java parten de `backend/src/main/java/com/servicesvales/`.
 | `emision` | `POST /api/v1/emision/vales` | Registrar modalidad, precio aplicable, centro y vehículo. |
 | `autorizacion` | `POST /api/v1/autorizacion/vales` | Autorizar un lote de la zonal de Jefatura. |
 | `atencion` | `POST /api/v1/atencion/vales/{uuid}/atencion` | Verificar DNI, registrar el despacho y generar ticket. |
-| `facturacion` | `POST /api/v1/facturacion/grifo` y `/api/v1/facturacion/facturas/{id}/vales` | Emitir la factura simulada y conciliarla desde Contabilidad. |
+| `facturacion` | `POST /api/v1/facturacion/grifo` y `GET /api/v1/facturacion/facturas?referencia=F001-00002` | Asociar el comprobante por el grifo y consultar sus vales desde Contabilidad. |
 | `anulacion` | `POST /api/v1/anulacion/vales/{id}` | Anular un vale propio sin atención. |
 | `documentos` | `GET /api/v1/documentos/{uuid}` | Consultar datos actuales del detalle, QR y PDF. |
 | `gastos` | `GET /api/v1/gastos?mes=AAAA-MM-01` | Consultar consumos facturados por mes. |
@@ -143,7 +150,7 @@ Se conservan las rutas anteriores para compatibilidad.
 ## Funciones de apoyo
 
 - **Comparar grifos.** Pulsa la varita junto a **Grifo**, elige la ruta y ajusta el origen si hace falta. **Generar mejor opción** usa OSRM Table para comparar distancias viales y OSRM Route para dibujar el recorrido por el grifo recomendado. **Elegir grifo** aplica la recomendación al formulario. El servidor de OSRM se configura con `VALES_ROUTING_URL`.
-- **Conciliación asistida.** Sugiere vales por tickets y exige el conjunto exacto y el total a dos decimales.
+- **Asociación de facturas.** El grifo transcribe el comprobante y selecciona sus vales con ticket. El servidor calcula el total y registra la asociación en una transacción.
 - **QR con estado actualizado.** La verificación pública consulta `GET /api/publico/vales/{uuid}` cada 3 segundos mientras la página está visible y el vale está emitido o autorizado. Al atenderlo, muestra **Usado** sin volver a escanearlo.
 - **Reportes.** Gastos filtra por período y combustible y exporta el resultado en Excel y PDF.
 - El navegador recuerda el menú y la vista del comparativo de gastos en `localStorage`. `sessionStorage` conserva los campos del borrador de emisión durante la sesión. El borrador excluye el DNI, el destino y las observaciones.

@@ -5,6 +5,8 @@
 /frontend/.vite/
 /backend/target/
 /backend/.._frontend/
+/desktop/**/bin/
+/desktop/**/obj/
 /docs/fuentes/
 
 # Notas internas y referencias de desarrollo

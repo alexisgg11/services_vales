@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ArrowLeftRight, Link, LoaderCircle, Receipt } from "lucide-react";
+import { Link, LoaderCircle, Receipt } from "lucide-react";
 import { ErrorText } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,15 +19,18 @@ import {
 } from "./DatosAsociacion";
 
 export interface AsociacionPendiente {
-  factura: Factura;
+  factura: Pick<
+    Factura,
+    "serie" | "numero" | "fecha_emision" | "cod_proveedor"
+  >;
   grifo: string;
   vales: Vale[];
   total: number;
+  solicitud: string;
 }
 
 export function ConfirmarAsociacion({
   asociacion,
-  vigente,
   ocupado,
   error,
   onOpenVale,
@@ -35,7 +38,6 @@ export function ConfirmarAsociacion({
   onConfirmar,
 }: {
   asociacion: AsociacionPendiente;
-  vigente: boolean;
   ocupado: boolean;
   error: unknown;
   onOpenVale: (vale: Vale) => void;
@@ -84,11 +86,6 @@ export function ConfirmarAsociacion({
           </section>
           <div className="factura-confirmacion-totales">
             <TotalAsociacion titulo="Total de vales" importe={total} />
-            <ArrowLeftRight aria-hidden="true" />
-            <TotalAsociacion
-              titulo="Importe de factura"
-              importe={factura.total}
-            />
           </div>
           <div className="factura-confirmacion-vales">
             <h3>Vales por asociar</h3>
@@ -103,11 +100,6 @@ export function ConfirmarAsociacion({
         </div>
         <DialogFooter className="factura-dialogo-pie">
           <ErrorText error={error} />
-          {!vigente && (
-            <p className="warning" role="status">
-              Actualiza la revisión. La factura o los vales cambiaron.
-            </p>
-          )}
           <div className="factura-dialogo-acciones">
             <Button
               type="button"
@@ -117,11 +109,7 @@ export function ConfirmarAsociacion({
             >
               Volver
             </Button>
-            <Button
-              type="button"
-              disabled={!vigente || ocupado}
-              onClick={onConfirmar}
-            >
+            <Button type="button" disabled={ocupado} onClick={onConfirmar}>
               {ocupado ? (
                 <LoaderCircle className="spin" aria-hidden="true" />
               ) : (

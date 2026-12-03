@@ -958,6 +958,13 @@ main {
   border: 3px solid #fff;
   box-shadow: 0 1px 8px #18324b44;
 }
+.map-origin.is-comparison-start .map-start-marker {
+  width: 29px;
+  height: 29px;
+  border-radius: 50% 50% 50% 2px;
+  background: #b3373c;
+  transform: rotate(-45deg);
+}
 .map-origin svg,
 .map-grifo-pin svg {
   width: 18px;
@@ -987,6 +994,11 @@ main {
 }
 .map-work-pin.is-highlighted::before {
   background: var(--primary);
+}
+.map-work-pin.is-comparison-arrival::before {
+  border-radius: 50%;
+  background: #217441;
+  transform: none;
 }
 .map-work-pin > span {
   display: grid;
@@ -1375,30 +1387,6 @@ th.sticky-code {
   font-size: 12px;
   padding: 6px 0;
   overflow-wrap: anywhere;
-}
-.select-ticket {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
-.select-ticket strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-.select-ticket small {
-  margin-top: 3px;
-}
-.invoice-row {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-}
-.invoice-row strong {
-  font-weight: 500;
 }
 .modal {
   display: flex;
@@ -2220,24 +2208,6 @@ th.sticky-code {
   .total-line {
     flex-wrap: wrap;
     gap: 10px;
-  }
-  .select-ticket {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .select-ticket > .grow {
-    flex-basis: calc(100% - 40px);
-    overflow-wrap: anywhere;
-  }
-  .select-ticket > strong {
-    margin-left: 28px;
-  }
-  .invoice-row {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .invoice-row > .grow {
-    flex-basis: calc(100% - 60px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

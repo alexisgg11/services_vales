@@ -118,6 +118,14 @@ public final class EntornoLocal {
         "https://router.project-osrm.org"
       )
     );
+    propiedades.put(
+      "vales.instalador.windows.ruta",
+      directorio.resolve("instaladores/Vales-Windows-x64.msi").toString()
+    );
+    propiedades.put(
+      "vales.instalador.windows.url",
+      configuracion.getProperty("VALES_WINDOWS_INSTALLER_URL", "")
+    );
     return propiedades;
   }
 

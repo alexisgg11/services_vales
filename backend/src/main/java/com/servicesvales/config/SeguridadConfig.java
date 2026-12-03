@@ -35,7 +35,9 @@ public class SeguridadConfig {
             HttpMethod.GET,
             "/vales/q/*",
             "/vales/q/*/verificacion",
-            "/api/publico/vales/*"
+            "/api/publico/vales/*",
+            "/api/publico/instalador-windows",
+            "/api/publico/instalador-windows/descargar"
           )
           .permitAll()
           .requestMatchers("/app/**", "/api/csrf", "/favicon.ico")

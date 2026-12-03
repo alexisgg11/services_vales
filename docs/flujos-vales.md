@@ -68,20 +68,19 @@ El grifo verifica el documento original del destinatario. Si el vale se emitió 
 
 La tarifa de la fecha de consumo sugiere el precio real. Si falta tarifa, un vale con contrato puede usar el precio pactado como respaldo. El consumo no puede superar lo autorizado. Un despacho parcial cierra el vale y libera la diferencia de la reserva cuando corresponde. El ticket identifica el despacho dentro de ese grifo. Si se interrumpe el guardado, la consulta del vale permite recuperar el ticket existente.
 
-## 4. Asociar factura
+## 4. Asociar factura desde el grifo
 
 ```mermaid
 flowchart TD
-    start(["Contabilidad selecciona los vales atendidos sin factura"]) --> factura["Elige una factura del mismo grifo"]
-    factura --> tickets{"¿Coinciden todos los tickets de los vales y la factura?"}
-    tickets -->|"No"| correct["Revisa los vales seleccionados o la factura"]
-    tickets -->|"Sí"| match{"¿La suma coincide con el total de la factura?"}
-    match -->|"No"| correct
-    match -->|"Sí"| confirm["Contabilidad confirma y asocia los vales"]
-    confirm --> expense(["Consumos disponibles en Consultar gastos"])
+    start(["El grifo selecciona sus vales atendidos con ticket"]) --> factura["Ingresa serie, número y fecha del comprobante"]
+    factura --> resumen["Revisa cantidad de vales e importe real"]
+    resumen --> validar{"¿Vales pendientes y referencia disponible?"}
+    validar -->|"No"| correct["Revisa la selección y la referencia"]
+    validar -->|"Sí"| confirmar["Guarda factura, vínculos e historial"]
+    confirmar --> expense(["Consumos disponibles en Consultar gastos"])
 ```
 
-El grifo selecciona sus tickets sin facturar y confirma una factura simulada. El servidor calcula el importe y asigna el siguiente número por grifo y serie dentro de una transacción. Los reintentos de la misma solicitud devuelven la misma factura. Las facturas anteriores de ejemplo conservan sus tickets y se consultan al elegirlas. El botón se habilita cuando coincide el conjunto completo de tickets y el total final a dos decimales. Una factura puede incluir consumos con contrato y S/C cuando contiene los tickets de ambos. La asociación cerrada conserva el vínculo de cada vale.
+El grifo copia la serie y el número del comprobante emitido, como **F001-00002**. El servidor suma los importes reales de los vales elegidos, valida los tickets y guarda la asociación en una transacción. Repetir la misma solicitud devuelve el comprobante registrado. Una factura puede reunir consumos con contrato y S/C del mismo grifo.
 
 ## 5. Anular vale
 
@@ -125,20 +124,16 @@ flowchart LR
 
 El consumo se incorpora al mes del despacho cuando queda asociado a una factura. Por ejemplo, un despacho de noviembre facturado en diciembre se consulta en noviembre.
 
-## 8. Emitir factura simulada desde el grifo
+## 8. Consultar factura desde Contabilidad
 
 ```mermaid
 flowchart TD
-    start["Grifo consulta sus tickets pendientes"] --> select["Selecciona tickets y fecha de factura"]
-    select --> check{"¿Atenciones de su grifo y zonal sin facturar?"}
-    check -->|"No"| error["Corrige la selección"]
-    check -->|"Sí"| confirm["Confirma la emisión simulada"]
-    confirm --> transaction["Servidor bloquea correlativo y vales, calcula total y asigna número"]
-    transaction --> issued["Factura con sus tickets disponible para Contabilidad"]
-    issued --> reconcile["Contabilidad selecciona vales y concilia tickets e importe"]
+    start["Contabilidad escribe la referencia de la factura"] --> search["Pulsa Buscar con un grifo opcional"]
+    search --> results["Revisa documentos encontrados y su importe"]
+    results --> detail["Abre los vales asociados con sus tickets"]
 ```
 
-Una factura puede reunir consumos con contrato y S/C del mismo grifo. También puede emitirse una factura separada por modalidad. Un ticket incluido en una factura emitida no puede facturarse otra vez ni asociarse a un documento distinto. La factura simulada no se envía a SUNAT.
+La consulta es de solo lectura. El número puede repetirse entre proveedores. Para distinguirlos, usa el filtro de grifo o revisa el RUC de cada resultado. Las facturas históricas conservan sus referencias y muestran los vínculos que se confirmaron.
 
 ## 9. Apoyos al registro y al control
 

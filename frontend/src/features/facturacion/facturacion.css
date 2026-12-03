@@ -1,0 +1,277 @@
+.factura-edicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.44fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.factura-lista,
+.factura-formulario,
+.factura-resumen {
+  min-width: 0;
+}
+
+.factura-editor {
+  position: sticky;
+  top: 76px;
+  display: grid;
+  gap: 12px;
+}
+
+.factura-referencia {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.factura-referencia > span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+
+.factura-referencia input {
+  font-variant-numeric: tabular-nums;
+}
+
+.factura-resumen,
+.factura-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.factura-resumen :is(small, strong),
+.factura-total :is(span, strong) {
+  display: block;
+}
+
+.factura-resumen small,
+.factura-total span {
+  color: var(--muted);
+}
+
+.factura-resumen strong,
+.factura-total strong {
+  color: var(--primary);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.factura-resumen > button {
+  flex: none;
+}
+
+.factura-busqueda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.factura-cabecera h2,
+.factura-ticket {
+  overflow-wrap: anywhere;
+}
+
+.factura-cabecera .factura-total {
+  flex: 0 1 auto;
+  text-align: right;
+}
+
+.factura-datos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.9fr);
+  gap: 12px;
+}
+
+.factura-datos > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-content: start;
+}
+
+.factura-datos svg,
+.factura-tarjeta-titulo svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+
+.factura-datos dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.factura-datos dd {
+  grid-column: 2;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.factura-col-seleccion {
+  width: 44px;
+}
+
+.factura-col-ticket {
+  width: 33%;
+}
+
+.factura-col-consumo,
+.factura-col-importe {
+  width: 19%;
+}
+
+.factura-lista .select-card[data-seleccionado] .vale-card {
+  border-color: var(--primary);
+}
+
+.factura-lista .select-card[data-seleccionado] .vale-card-head {
+  background: #e8f4f4;
+}
+
+.factura-historial > summary {
+  font-weight: 600;
+}
+
+.factura-historial-fila {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.factura-historial-fila summary > :is(strong, small) {
+  margin-right: 12px;
+}
+
+.factura-historial-fila ul {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
+.factura-cantidad {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 24px;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: #edf2f6;
+  font-size: 12px;
+}
+
+.factura-confirmacion {
+  width: min(540px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.factura-dialogo-cabecera,
+.factura-dialogo-cuerpo,
+.factura-dialogo-pie {
+  padding: 16px;
+}
+
+.factura-dialogo-cabecera {
+  border-bottom: 1px solid var(--line);
+}
+
+.factura-dialogo-cuerpo {
+  display: grid;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.factura-dialogo-pie {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.factura-dialogo-acciones,
+.factura-tarjeta-titulo,
+.factura-confirmacion-vales {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.factura-dialogo-acciones {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.factura-confirmacion-documento,
+.factura-confirmacion-totales {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f8f8;
+}
+
+.factura-lote {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 1040px) {
+  .factura-edicion {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "datos" "vales" "resumen";
+    gap: 12px;
+  }
+
+  .factura-editor {
+    display: contents;
+  }
+
+  .factura-formulario {
+    grid-area: datos;
+  }
+  .factura-lista {
+    grid-area: vales;
+  }
+  .factura-resumen {
+    grid-area: resumen;
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 4;
+  }
+}
+
+@media (max-width: 760px) {
+  .factura-busqueda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .factura-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .factura-datos > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .factura-resumen strong,
+  .factura-total strong {
+    font-size: 18px;
+  }
+
+  .factura-resumen > button svg {
+    display: none;
+  }
+}

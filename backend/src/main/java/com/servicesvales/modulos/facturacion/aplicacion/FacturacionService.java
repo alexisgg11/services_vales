@@ -1,11 +1,8 @@
 package com.servicesvales.modulos.facturacion.aplicacion;
 
-import com.servicesvales.compartido.dominio.LoteVales;
+import com.servicesvales.modulos.facturacion.dominio.AsociacionFactura;
 import com.servicesvales.modulos.facturacion.infraestructura.FacturacionRepository;
-import com.servicesvales.modulos.identidad.aplicacion.SesionService;
 import com.servicesvales.modulos.identidad.aplicacion.UsuarioService;
-import com.servicesvales.modulos.identidad.dominio.ContextoAplicacion;
-import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -13,28 +10,33 @@ import tools.jackson.databind.JsonNode;
 @Service
 public class FacturacionService {
 
-  private final FacturacionRepository contabilidad;
+  private final FacturacionRepository facturas;
   private final UsuarioService usuarios;
-  private final SesionService sesiones;
 
   public FacturacionService(
-    FacturacionRepository contabilidad,
-    UsuarioService usuarios,
-    SesionService sesiones
+    FacturacionRepository facturas,
+    UsuarioService usuarios
   ) {
-    this.contabilidad = contabilidad;
+    this.facturas = facturas;
     this.usuarios = usuarios;
-    this.sesiones = sesiones;
+  }
+
+  @Transactional(readOnly = true)
+  public JsonNode consultarGrifo(String login) {
+    return facturas.consultarGrifo(usuarios.identificarActor(login));
   }
 
   @Transactional
-  public ContextoAplicacion asociarFactura(
-    String login,
-    long factura,
-    LoteVales lote
-  ) {
-    int actor = usuarios.identificarActor(login);
-    contabilidad.asociarFactura(actor, factura, lote);
-    return sesiones.contexto(actor, null);
+  public JsonNode asociar(String login, AsociacionFactura datos) {
+    return facturas.asociar(usuarios.identificarActor(login), datos);
+  }
+
+  @Transactional(readOnly = true)
+  public JsonNode buscar(String login, String referencia, String proveedor) {
+    return facturas.buscar(
+      usuarios.identificarActor(login),
+      referencia,
+      proveedor
+    );
   }
 }

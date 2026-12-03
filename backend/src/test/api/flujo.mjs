@@ -24,7 +24,9 @@ const hoy=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima'}).format(new 
 const contrato=ctx.cuenta.contratos.find(c=>c.proveedor==='20000000001'&&c.activo&&c.inicio<=hoy&&c.fin>=hoy);
 assert.ok(contrato,'contrato de demostración vigente');
 const suministro=Object.keys(contrato.precios)[0];
-const persona=await op.request('/api/v1/identidad/dni',{dni:'99000001'});assert.equal(persona.origen,'Demostración ficticia');
+const persona = await op.request('/api/v1/identidad/dni', { dni: '99000001' });
+assert.equal(persona.nombre, 'Ana Torres Rojas');
+assert.ok(['Demostración ficticia', 'Catálogo local'].includes(persona.origen));
 await conta.request('/api/v1/identidad/dni',{dni:'99000001'},{status:403});
 await op.request('/api/v1/identidad/dni',{dni:'x'},{status:422});
 const recommendations=await op.request('/api/v1/emision/recomendaciones',{fecha:hoy,modalidad:'CONTRATO',suministro,galones:2,costoKm:.5,latitud:-5.19,longitud:-80.63});assert.ok(recommendations.some(r=>r.proveedor===contrato.proveedor));
@@ -61,13 +63,57 @@ await grifo.request(atencionTercero + '/atencion', { ...despachoTercero, dniPres
 const terceroAtendido = await grifo.request(atencionTercero + '/atencion', despachoTercero);
 assert.equal(terceroAtendido.vale.estado_vale, 3);
 assert.equal(terceroAtendido.vale.tercero, persona.nombre);
-const emission={vales:[vale.id_vale],solicitud:randomUUID(),fecha:hoy};
-const [invoice,simultaneous]=await Promise.all([grifo.request('/api/v1/facturacion/grifo',emission),grifo.request('/api/v1/facturacion/grifo',emission)]);assert.equal(invoice.codigo_factura,simultaneous.codigo_factura);assert.match(invoice.numero,/^\d{8,15}$/);assert.equal(Number(invoice.total),Number(used.vale.importe));
-const repeat=await grifo.request('/api/v1/facturacion/grifo',emission);assert.equal(invoice.codigo_factura,repeat.codigo_factura);
-await grifo.request('/api/v1/facturacion/grifo',{...emission,solicitud:randomUUID()},{status:422});
-await op.request('/api/v1/facturacion/grifo',emission,{status:403});
-const accounting=await conta.request('/api/aplicacion'),registered=accounting.cuenta.facturas.find(f=>String(f.codigo_factura)===String(invoice.codigo_factura));assert.deepEqual(registered.tickets,[used.vale.ticket]);
-await conta.request('/api/v1/facturacion/facturas/'+invoice.codigo_factura+'/vales',{vales:[vale.id_vale]});
+const rutaGrifo = '/api/v1/facturacion/grifo';
+const rutaConsulta = '/api/v1/facturacion/facturas';
+const idsFacturados = [vale.id_vale, valeTercero.id_vale];
+const pendientes = await grifo.request(rutaGrifo);
+assert.ok(idsFacturados.every(id => pendientes.pendientes.includes(id)));
+const asociacion = {
+  vales: idsFacturados,
+  solicitud: randomUUID(),
+  fecha: hoy,
+  serie: 'FPRB',
+  numero: String(1 + Number.parseInt(randomUUID().slice(0, 6), 16)).padStart(8, '0'),
+};
+await conta.request(rutaGrifo, asociacion, { status: 403 });
+await op.request(rutaGrifo, asociacion, { status: 403 });
+const otroGrifo = await new Session().login('demo.grifo.santaelena');
+await otroGrifo.request(rutaGrifo, asociacion, { status: 422 });
+await grifo.request(rutaGrifo, { ...asociacion, serie: 'V001' }, { status: 422 });
+await grifo.request(rutaGrifo, { ...asociacion, numero: '00000' }, { status: 422 });
+const [factura, reintento] = await Promise.all([
+  grifo.request(rutaGrifo, asociacion),
+  grifo.request(rutaGrifo, asociacion),
+]);
+assert.deepEqual(reintento, factura);
+assert.equal(factura.numero_completo, asociacion.serie + '-' + asociacion.numero);
+const numeroSinCeros = String(Number(asociacion.numero));
+const duplicada = await grifo.request(
+  rutaGrifo,
+  { ...asociacion, solicitud: randomUUID(), numero: numeroSinCeros },
+  { status: 422 },
+);
+assert.match(duplicada.detail, /serie y número ya están registrados/);
+await grifo.request(rutaGrifo, { ...asociacion, numero: '00009' }, { status: 422 });
+await grifo.request(rutaGrifo, {
+  ...asociacion, solicitud: randomUUID(), numero: String(Number(asociacion.numero) + 1),
+}, { status: 422 });
+const buscar = rutaConsulta + '?' + new URLSearchParams({
+  referencia: asociacion.serie + ' - ' + numeroSinCeros,
+  proveedor: '20000000001',
+});
+await grifo.request(buscar, undefined, { status: 403 });
+const [registrada] = await conta.request(buscar);
+assert.equal(registrada.numero, asociacion.numero);
+assert.equal(Number(registrada.total), [used.vale, terceroAtendido.vale]
+  .reduce((total, v) => total + Math.round(Number(v.importe) * 100), 0) / 100);
+assert.deepEqual(new Set(registrada.vales.map(v => v.id_vale)), new Set(idsFacturados));
+assert.ok(registrada.vales.every(v =>
+  v.estado_vale === 3 && v.codigo_factura === registrada.codigo_factura &&
+  v.responsables.some(evento => evento.accion === 'FACTURA' && evento.cargo === 'Grifo')
+));
+const disponibles = await grifo.request(rutaGrifo);
+assert.ok(idsFacturados.every(id => !disponibles.pendientes.includes(id)));
 const expense=await conta.request('/api/v1/gastos?mes='+hoy.slice(0,7)+'-01');assert.ok(expense.vales.some(v=>String(v.id_vale)===vale.id_vale));
 const another = await op.request('/api/v1/emision/vales', payload);
 const cancelPath = '/api/v1/anulacion/vales/' + another.id;
@@ -83,4 +129,4 @@ await op.request(cancelPath, { motivo: 'Segundo intento' }, { status: 422 });
 await grifo.request('/api/v1/atencion/vales/' + cancelQr + '/atencion', att, { status: 422 });
 await jefe.request('/api/v1/autorizacion/unidades');await admin.request('/api/administracion');
 const pub=await anonymous.request('/api/publico/vales/'+vale.id_qr);assert.equal(pub.estado,3);assert.ok(!('trabajador'in pub));
-console.log('PASS: siete APIs, permisos, DNI, recomendación, atención única, factura automática e idempotente, conciliación, gastos y QR público.');
+console.log('PASS: siete APIs, permisos, DNI, recomendación, atención única, asociación manual e idempotente, consulta por factura, gastos y QR público.');
