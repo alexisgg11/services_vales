@@ -12,11 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Factura, Vale } from "@/lib/types";
-import {
-  DatosFactura,
-  TotalAsociacion,
-  ValesPorAsociar,
-} from "./DatosAsociacion";
+import { DatosFactura, TotalAsociacion, ValesFactura } from "./DatosAsociacion";
 
 export interface AsociacionPendiente {
   factura: Pick<
@@ -54,7 +50,7 @@ export function ConfirmarAsociacion({
     >
       <DialogContent
         ref={dialogo}
-        className="factura-confirmacion"
+        className="factura-dialogo"
         showCloseButton={!ocupado}
         onOpenAutoFocus={(evento) => {
           evento.preventDefault();
@@ -96,7 +92,7 @@ export function ConfirmarAsociacion({
               {vales.length}
             </Badge>
           </div>
-          <ValesPorAsociar vales={vales} onOpen={onOpenVale} />
+          <ValesFactura vales={vales} onOpen={onOpenVale} expand />
         </div>
         <DialogFooter className="factura-dialogo-pie">
           <ErrorText error={error} />

@@ -1,0 +1,44 @@
+name: Publicar instalador de Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/instalador-windows.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-instalador-windows
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: Compilar el MSI
+        shell: pwsh
+        run: ./desktop/compilar-instalador.ps1
+      - name: Publicar la versión
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $proyecto = [xml](Get-Content -Raw -LiteralPath 'desktop/Vales.Windows/Vales.Windows.csproj')
+          $version = $proyecto.Project.PropertyGroup.Version
+          $instalador = '.local/instaladores/Vales-Windows-x64.msi'
+          gh release create "windows-v$version" $instalador `
+            --target $env:GITHUB_SHA --latest `
+            --title "Vales para Windows $version" `
+            --notes "Instalador para Windows x64. La aplicación carga la versión de Vales publicada en Railway."
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -1,6 +1,6 @@
 import { BadgeCheck, CalendarDays, Fuel } from "lucide-react";
-import { ValeCard } from "@/components/vales/TarjetaVale";
-import { date, money, qty } from "@/lib/api";
+import { datosValeConsumido, ValeCard } from "@/components/vales/TarjetaVale";
+import { date, money } from "@/lib/api";
 import type { Factura, Vale } from "@/lib/types";
 
 export function DatosFactura({
@@ -46,12 +46,14 @@ export function TotalAsociacion({
   );
 }
 
-export function ValesPorAsociar({
+export function ValesFactura({
   vales,
   onOpen,
+  expand = false,
 }: {
   vales: readonly Vale[];
   onOpen: (vale: Vale) => void;
+  expand?: boolean;
 }) {
   return (
     <ul className="factura-lote">
@@ -59,29 +61,9 @@ export function ValesPorAsociar({
         <li key={vale.id_vale}>
           <ValeCard
             vale={vale}
-            expand
+            expand={expand}
             onOpen={onOpen}
-            datos={[
-              ["Trabajador", vale.trabajador],
-              ["Importe real", money(vale.importe)],
-              ["Ticket", vale.ticket],
-              [
-                "Consumido",
-                <>
-                  <span className="factura-consumo-cantidad">
-                    {qty(vale.cantidad_consumida)} gal
-                  </span>
-                  {vale.suministro && (
-                    <>
-                      {" "}
-                      <span className="factura-consumo-suministro">
-                        ({vale.suministro})
-                      </span>
-                    </>
-                  )}
-                </>,
-              ],
-            ]}
+            datos={datosValeConsumido(vale)}
           />
         </li>
       ))}

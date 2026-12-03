@@ -6,17 +6,22 @@ import { ValesList } from "@/components/vales/lista-vales";
 import { Button } from "@/components/ui/button";
 import { Busy, ErrorText } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
-import { api, cents, date, money, today } from "@/lib/api";
+import { api, cents, money, today } from "@/lib/api";
 import { invalidarDetalles, useRefresh } from "@/lib/consultas";
 import type { Factura, Vale } from "@/lib/types";
+import {
+  CamposReferenciaFactura,
+  type ReferenciaFactura,
+} from "./CamposReferenciaFactura";
 import {
   ConfirmarAsociacion,
   type AsociacionPendiente,
 } from "./ConfirmarAsociacion";
+import { HistorialFacturas } from "./HistorialFacturas";
 
 interface DatosGrifo {
   pendientes: string[];
-  facturas: (Factura & { tickets: string[] })[];
+  facturas: Factura[];
 }
 
 export function AsociarFacturaGrifo({
@@ -36,8 +41,11 @@ export function AsociarFacturaGrifo({
   });
   const [seleccion, setSeleccion] = useState<string[]>([]);
   const [filtro, setFiltro] = useState("");
-  const [serie, setSerie] = useState("");
-  const [numero, setNumero] = useState("");
+  const [referencia, setReferencia] = useState<ReferenciaFactura>({
+    serie: "",
+    numero: "",
+  });
+  const { serie, numero } = referencia;
   const [fecha, setFecha] = useState(today);
   const [revision, setRevision] = useState<AsociacionPendiente>();
   const [ocupado, setOcupado] = useState(false);
@@ -87,8 +95,7 @@ export function AsociarFacturaGrifo({
       );
       setGuardada(factura.numero_completo);
       setSeleccion([]);
-      setSerie("");
-      setNumero("");
+      setReferencia({ serie: "", numero: "" });
       setRevision(undefined);
       void invalidarDetalles(cache, revision.vales);
       await refrescar(["contexto"], ["facturas-grifo"], ["consulta-facturas"]);
@@ -109,7 +116,14 @@ export function AsociarFacturaGrifo({
       <ErrorText error={datos.error} />
       <div className="factura-edicion">
         <section className="panel stack factura-lista">
-          <h2>Vales atendidos</h2>
+          <div className="factura-lista-encabezado">
+            <h2>Vales atendidos</h2>
+            <HistorialFacturas
+              facturas={datos.data?.facturas ?? []}
+              vales={vales}
+              onOpen={onOpen}
+            />
+          </div>
           <Search value={filtro} onChange={setFiltro} />
           <ValesList
             vales={visibles}
@@ -148,36 +162,11 @@ export function AsociarFacturaGrifo({
             }}
           >
             <h2>Datos de la factura</h2>
-            <div className="factura-referencia">
-              <Field label="Serie">
-                <Input
-                  value={serie}
-                  onChange={(e) => setSerie(e.target.value.toUpperCase())}
-                  placeholder="F001"
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={4}
-                  pattern="F[A-Z0-9]{3}"
-                  title="Usa F seguida de tres letras o números."
-                  required
-                />
-              </Field>
-              <span aria-hidden="true">-</span>
-              <Field label="Número">
-                <Input
-                  value={numero}
-                  onChange={(e) => setNumero(e.target.value)}
-                  placeholder="00002"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={8}
-                  pattern="(?!0+$)[0-9]{1,8}"
-                  title="Ingresa un número positivo de hasta ocho dígitos."
-                  required
-                />
-              </Field>
-            </div>
+            <CamposReferenciaFactura
+              valor={referencia}
+              onChange={setReferencia}
+              paraAsociar
+            />
             <Field label="Fecha de factura">
               <Input
                 type="date"
@@ -205,30 +194,6 @@ export function AsociarFacturaGrifo({
         </aside>
       </div>
 
-      {!!datos.data?.facturas.length && (
-        <details className="panel factura-historial">
-          <summary>Facturas registradas</summary>
-          {datos.data.facturas.map((factura) => (
-            <details
-              className="factura-historial-fila"
-              key={factura.codigo_factura}
-            >
-              <summary>
-                <strong>
-                  {factura.serie}-{factura.numero}
-                </strong>
-                <small>{date(factura.fecha_emision)}</small>
-                <span>{money(factura.total)}</span>
-              </summary>
-              <ul>
-                {factura.tickets.map((ticket) => (
-                  <li key={ticket}>{ticket}</li>
-                ))}
-              </ul>
-            </details>
-          ))}
-        </details>
-      )}
       {revision && (
         <ConfirmarAsociacion
           asociacion={revision}

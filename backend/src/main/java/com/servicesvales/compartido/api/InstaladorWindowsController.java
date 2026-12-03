@@ -39,11 +39,15 @@ public class InstaladorWindowsController {
   public ResponseEntity<?> descargar() {
     if (publicado != null) {
       return ResponseEntity.status(HttpStatus.FOUND)
+        .cacheControl(CacheControl.noStore())
         .location(publicado)
         .build();
     }
-    if (!existeInstalador()) return ResponseEntity.notFound().build();
+    if (!existeInstalador()) return ResponseEntity.notFound()
+      .cacheControl(CacheControl.noStore())
+      .build();
     return ResponseEntity.ok()
+      .cacheControl(CacheControl.noStore())
       .contentType(MediaType.APPLICATION_OCTET_STREAM)
       .header(
         HttpHeaders.CONTENT_DISPOSITION,

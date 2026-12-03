@@ -11,6 +11,18 @@
   min-width: 0;
 }
 
+.factura-lista-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.factura-lista-encabezado > button {
+  min-height: 44px;
+}
+
 .factura-editor {
   position: sticky;
   top: 76px;
@@ -68,7 +80,7 @@
 
 .factura-busqueda {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) auto;
   align-items: end;
   gap: 12px;
 }
@@ -114,17 +126,60 @@
   overflow-wrap: anywhere;
 }
 
-.factura-col-seleccion {
-  width: 44px;
+.factura-tabla-vales {
+  min-width: 595px;
 }
 
-.factura-col-ticket {
-  width: 33%;
+.factura-tabla-vales :is(th, td) {
+  padding-inline: 12px;
 }
 
-.factura-col-consumo,
-.factura-col-importe {
-  width: 19%;
+.factura-tabla-vales td,
+.factura-tabla-historial td {
+  padding-block: 8px;
+}
+
+.factura-tabla-vales .sticky-code {
+  min-width: 104px;
+}
+
+.factura-tabla-vales .check-col {
+  position: sticky;
+  left: 0;
+  min-width: 44px;
+  z-index: 2;
+}
+
+.factura-tabla-vales th.check-col {
+  z-index: 3;
+}
+
+.factura-tabla-vales td.check-col {
+  background: var(--card);
+}
+
+.factura-tabla-vales .check-col + .sticky-code {
+  left: 44px;
+}
+
+.factura-tabla-vales .code-link,
+.factura-tabla-historial .code-link {
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+.factura-tabla-vales .numeric,
+.factura-tabla-historial .numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.factura-tabla-vales .numeric {
+  white-space: nowrap;
+}
+
+.factura-tabla-vales tr[data-seleccionado] > td {
+  background: #eef8f8;
 }
 
 .factura-lista .select-card[data-seleccionado] .vale-card {
@@ -135,23 +190,45 @@
   background: #e8f4f4;
 }
 
-.factura-historial > summary {
-  font-weight: 600;
+.factura-tabla-historial {
+  table-layout: fixed;
+  white-space: normal;
 }
 
-.factura-historial-fila {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+.factura-tabla-historial th:first-child {
+  width: 36%;
 }
 
-.factura-historial-fila summary > :is(strong, small) {
-  margin-right: 12px;
+.factura-tabla-historial th:nth-child(2) {
+  width: 34%;
 }
 
-.factura-historial-fila ul {
-  margin: 8px 0 0;
-  padding-left: 24px;
+.factura-tabla-historial tbody tr {
+  cursor: pointer;
+}
+
+.factura-tabla-historial tbody tr:is(:hover, :focus-within) {
+  background: #eef8f8;
+}
+
+.factura-tabla-historial .code-link,
+.factura-tabla-historial td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.factura-historial-resumen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f8f8;
+}
+
+.factura-historial-resumen > :last-child {
+  text-align: right;
 }
 
 .factura-cantidad {
@@ -165,13 +242,27 @@
   font-size: 12px;
 }
 
-.factura-confirmacion {
+.factura-dialogo {
   width: min(540px, calc(100% - 24px));
+  max-width: none;
   max-height: calc(100dvh - 24px);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0;
   padding: 0;
   overflow: hidden;
+}
+
+.factura-historial-dialogo {
+  width: min(720px, calc(100% - 24px));
+}
+
+.factura-dialogo > [data-slot="dialog-close"] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  top: 6px;
+  right: 6px;
 }
 
 .factura-dialogo-cabecera,
@@ -182,12 +273,16 @@
 
 .factura-dialogo-cabecera {
   border-bottom: 1px solid var(--line);
+  padding-right: 60px;
+  text-align: left;
 }
 
 .factura-dialogo-cuerpo {
   display: grid;
+  align-content: start;
   gap: 14px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .factura-dialogo-pie {
@@ -228,7 +323,13 @@
   list-style: none;
 }
 
-@media (max-width: 1040px) {
+@media (min-width: 700px) {
+  .factura-historial-dialogo .factura-lote {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
   .factura-edicion {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "datos" "vales" "resumen";
@@ -273,5 +374,15 @@
 
   .factura-resumen > button svg {
     display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .factura-lista-encabezado > button {
+    width: 100%;
+  }
+
+  .factura-tabla-historial :is(th, td) {
+    padding-inline: 8px;
   }
 }

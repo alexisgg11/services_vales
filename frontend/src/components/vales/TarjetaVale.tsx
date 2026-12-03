@@ -1,10 +1,27 @@
 import { useState, type ReactNode } from "react";
 import { Eye, MapPin, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { money } from "@/lib/api";
+import { money, qty } from "@/lib/api";
 import type { Vale } from "@/lib/types";
 import { ValeCardLink, type SeleccionTactil } from "./card-link";
 import { State } from "./estado";
+
+export function datosValeConsumido(vale: Vale) {
+  return [
+    ["Trabajador", vale.trabajador],
+    ["Importe real", money(vale.importe)],
+    ["Ticket", vale.ticket || "Sin ticket"],
+    [
+      "Consumido",
+      <>
+        <span className="whitespace-nowrap">
+          {qty(vale.cantidad_consumida)} gal
+        </span>
+        {vale.suministro && ` (${vale.suministro})`}
+      </>,
+    ],
+  ] as const;
+}
 
 export function ValeCard({
   vale: v,

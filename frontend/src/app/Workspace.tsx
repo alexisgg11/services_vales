@@ -132,7 +132,7 @@ export default function Workspace() {
     (mostrarConfiguracion ? "configuracion" : allowed[0]?.id || "documentos");
   const contabilidad = c.roles.some((r) => r.codigo_rol === "CONTABILIDAD");
   const nombreServicio = (s: (typeof services)[number]) =>
-    s.id === "facturacion" && !contabilidad ? "Facturas del grifo" : s.name;
+    s.id === "facturacion" && !contabilidad ? "Asociar factura" : s.name;
   const servicio = services.find((s) => s.id === active);
   const title =
     active === "configuracion"

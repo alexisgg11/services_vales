@@ -20,9 +20,11 @@ Usa la contraseña asignada a tu cuenta. Consulta las [cuentas de otras zonales]
 
 ## Aplicación de Windows
 
-En la pantalla de inicio de sesión, **Descargar para Windows** descarga el MSI cuando está disponible. La aplicación instalada abre Vales en su propia ventana y se conecta por HTTPS a `vales.up.railway.app` mediante Microsoft Edge WebView2. Requiere Windows x64, WebView2 Runtime y conexión a Internet.
+En la pantalla de inicio de sesión, **Descargar para Windows** obtiene el [último instalador MSI publicado](https://github.com/alexisgg11/services_vales/releases/latest/download/Vales-Windows-x64.msi). La aplicación instalada abre Vales en su propia ventana y carga la versión desplegada en Railway cada vez que se abre. Requiere Windows x64, Microsoft Edge WebView2 Runtime y conexión a Internet.
 
-Para generar el MSI en Windows con el SDK de .NET 10, ejecuta `.\desktop\compilar-instalador.ps1` desde la raíz. El resultado se guarda en `.local/instaladores/Vales-Windows-x64.msi` y se puede descargar desde el arranque local. Para la descarga en Railway, configura `VALES_WINDOWS_INSTALLER_URL` con la URL HTTPS pública del MSI publicado.
+Para generar el MSI en Windows con el SDK de .NET 10, ejecuta `.\desktop\compilar-instalador.ps1` desde la raíz. El resultado se guarda en `.local/instaladores/Vales-Windows-x64.msi` y se puede descargar desde el arranque local.
+
+Cuando cambie el cliente de Windows, aumenta `Version` en `desktop/Vales.Windows/Vales.Windows.csproj`. El flujo **Publicar instalador de Windows** compila y publica ese MSI desde `main`. La variable de Railway `VALES_WINDOWS_INSTALLER_URL` usa el enlace permanente de la última versión.
 
 ## Instalar y ejecutar
 
@@ -86,7 +88,7 @@ Vales toma el puerto de `PORT` en Railway, salvo que se defina `VALES_PORT`. Rai
 | Operativo | `demo.operativo.piura` | Registrar un vale para Los Algarrobos con 2 galones y un vehículo habilitado. |
 | Jefatura | `demo.jefe.piura` | Seleccionar el vale y confirmar su autorización. |
 | Atención | `demo.grifo.algarrobos` | Consultar el vale, verificar DNI `90000001`, registrar 1.50 galones y confirmar. |
-| Grifo | `demo.grifo.algarrobos` | En Facturas del grifo, seleccionar los vales atendidos, ingresar serie y número del comprobante y confirmar la asociación. |
+| Grifo | `demo.grifo.algarrobos` | En Asociar factura, seleccionar los vales atendidos, ingresar serie y número del comprobante y confirmar la asociación. |
 | Contabilidad | `demo.contabilidad` | Buscar el número en Consultar factura y revisar sus vales. Consultar el gasto en el mes del consumo. |
 | Administrador | `demo.admin` | Configurar cuentas, roles, tarifas, precios faltantes de contrato y zonales base de vehículos. |
 

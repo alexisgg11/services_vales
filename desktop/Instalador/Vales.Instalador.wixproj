@@ -2,6 +2,6 @@
   <PropertyGroup>
     <OutputName>Vales-Windows-x64</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
-    <DefineConstants>ValesPublicacion=$(ValesPublicacion)</DefineConstants>
+    <DefineConstants>ValesPublicacion=$(ValesPublicacion);ValesVersion=$(ValesVersion)</DefineConstants>
   </PropertyGroup>
 </Project>
