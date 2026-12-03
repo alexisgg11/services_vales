@@ -4,4 +4,10 @@ import com.servicesvales.compartido.dominio.LoteVales;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public record EmisionFactura(LoteVales lote, UUID solicitud, LocalDate fecha) {}
+public record AsociacionFactura(
+  LoteVales lote,
+  UUID solicitud,
+  LocalDate fecha,
+  String serie,
+  String numero
+) {}

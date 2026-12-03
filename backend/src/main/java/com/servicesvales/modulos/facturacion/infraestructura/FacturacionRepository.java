@@ -1,7 +1,6 @@
 package com.servicesvales.modulos.facturacion.infraestructura;
 
-import com.servicesvales.compartido.dominio.LoteVales;
-import java.time.LocalDate;
+import com.servicesvales.modulos.facturacion.dominio.AsociacionFactura;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.SqlArrayValue;
 import org.springframework.stereotype.Repository;
@@ -19,18 +18,8 @@ public class FacturacionRepository {
     this.json = json;
   }
 
-  public void asociarFactura(int actor, long factura, LoteVales lote) {
-    jdbc
-      .sql("SELECT vales.asociar_factura_desde_vales(:actor, :factura, :ids)")
-      .param("actor", actor)
-      .param("factura", factura)
-      .param("ids", new SqlArrayValue("bigint", lote.ids().toArray()))
-      .query(Long.class)
-      .single();
-  }
-
   public JsonNode consultarGrifo(int actor) {
-    return normalizarFactura(
+    return json.readTree(
       jdbc
         .sql("SELECT vales.facturacion_grifo(:actor)::text")
         .param("actor", actor)
@@ -39,39 +28,34 @@ public class FacturacionRepository {
     );
   }
 
-  public JsonNode emitir(
-    int actor,
-    LoteVales lote,
-    java.util.UUID solicitud,
-    LocalDate fecha
-  ) {
-    return normalizarFactura(
+  public JsonNode asociar(int actor, AsociacionFactura datos) {
+    return json.readTree(
       jdbc
         .sql(
-          "SELECT vales.emitir_factura_grifo(:actor,:ids,:solicitud,:fecha)::text"
+          "SELECT vales.asociar_factura_grifo(:actor, :ids, :solicitud, :fecha, :serie, :numero)::text"
         )
         .param("actor", actor)
-        .param("ids", new SqlArrayValue("bigint", lote.ids().toArray()))
-        .param("solicitud", solicitud)
-        .param("fecha", fecha)
+        .param("ids", new SqlArrayValue("bigint", datos.lote().ids().toArray()))
+        .param("solicitud", datos.solicitud())
+        .param("fecha", datos.fecha())
+        .param("serie", datos.serie())
+        .param("numero", datos.numero())
         .query(String.class)
         .single()
     );
   }
 
-  private JsonNode normalizarFactura(String contenido) {
-    JsonNode datos = json.readTree(contenido);
-    if (datos instanceof tools.jackson.databind.node.ObjectNode objeto) {
-      if (objeto.has("codigo_factura")) objeto.put(
-        "codigo_factura",
-        objeto.path("codigo_factura").asText()
-      );
-      for (var factura : objeto.path("facturas"))
-        if (factura instanceof tools.jackson.databind.node.ObjectNode f) f.put(
-          "codigo_factura",
-          f.path("codigo_factura").asText()
-        );
-    }
-    return datos;
+  public JsonNode buscar(int actor, String referencia, String proveedor) {
+    return json.readTree(
+      jdbc
+        .sql(
+          "SELECT vales.buscar_facturas(:actor, :referencia, :proveedor)::text"
+        )
+        .param("actor", actor)
+        .param("referencia", referencia)
+        .param("proveedor", proveedor)
+        .query(String.class)
+        .single()
+    );
   }
 }

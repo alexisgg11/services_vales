@@ -33,7 +33,7 @@ export const services = [
   },
   {
     id: "facturacion",
-    name: "Asociar factura",
+    name: "Consultar factura",
     icon: Receipt,
     roles: ["CONTABILIDAD", "GRIFO"],
   },

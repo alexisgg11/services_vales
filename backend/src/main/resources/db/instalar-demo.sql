@@ -72,5 +72,6 @@ SELECT set_config(
 \ir migraciones/21-consistencia-operativa.sql
 \ir migraciones/22-ubicaciones-centros-costo.sql
 \ir migraciones/23-rutas-quince-paradas.sql
+\ir migraciones/24-factura-asociada-por-grifo.sql
 
 SELECT count(*) AS vales_de_prueba, count(DISTINCT cod_zonal) AS zonales FROM vales.vales;

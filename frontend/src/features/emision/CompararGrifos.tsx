@@ -252,6 +252,7 @@ export function CompararGrifos({
               {resultado && recomendado ? (
                 <Suspense fallback={<p role="status">Cargando mapa</p>}>
                   <MapaGrifos
+                    extremosComparacion
                     origen={origen}
                     paradas={resultado.ruta.paradas}
                     opciones={resultado.opciones}

@@ -62,7 +62,7 @@ La [migración 13](../backend/src/main/resources/db/migraciones/13-unidades-por-
 
 La [migración 14](../backend/src/main/resources/db/migraciones/14-conciliacion-tickets-ubicaciones.sql) añade los tickets y su origen a las nuevas conciliaciones. Las asociaciones históricas conservan sus vínculos y carecen de respaldo registrado por este flujo. La migración separa la ubicación explícita del nombre del centro de costo. Si el texto identifica una localidad única del catálogo, guarda su código. Los demás textos explícitos se conservan como referencia. El catálogo guarda la zonal base de la unidad por separado y retira el sufijo de la descripción cuando coincide con esa zonal.
 
-La [migración 15](../backend/src/main/resources/db/migraciones/15-asociacion-desde-vales.sql) carga los tickets de las facturas de ejemplo. Contabilidad selecciona los vales atendidos y el sistema comprueba los tickets y el total antes de asociarlos. Se conservan las asociaciones previas.
+La [migración 15](../backend/src/main/resources/db/migraciones/15-asociacion-desde-vales.sql) cargó respaldos de las facturas de ejemplo para el flujo anterior de Contabilidad.
 
 ## Dónde se guarda cada dato
 
@@ -75,8 +75,10 @@ La [migración 15](../backend/src/main/resources/db/migraciones/15-asociacion-de
 
 ## Ampliación por módulos
 
-Las migraciones 16 y 17 agregan correlativos de factura, solicitudes de emisión idempotentes, reserva de tickets por factura y ubicaciones de grifos de demostración. Conservan los registros anteriores. El grifo emite documentos simulados desde sus atenciones y Contabilidad conserva la asociación por tickets e importe.
+Las migraciones 16 y 17 agregaron el correlativo de las facturas simuladas, solicitudes idempotentes, reservas de tickets y ubicaciones de grifos de demostración.
 
 La [migración 21](../backend/src/main/resources/db/migraciones/21-consistencia-operativa.sql) impide volver a facturar un ticket que ya figura en una factura. También valida el motivo de anulación y retira las funciones del surtidor simulado. Conserva los vales, las facturas y el historial existentes.
+
+La [migración 24](../backend/src/main/resources/db/migraciones/24-factura-asociada-por-grifo.sql) registra el comprobante, sus vales y el responsable en una sola transacción. Conserva las referencias y los vínculos históricos. Los respaldos preliminares de facturas históricas siguen consultables como documentos pendientes. Solo se reservan los tickets de una emisión previa del grifo o de una factura con asociación confirmada. Contabilidad tiene acceso de consulta por serie, número y grifo opcional.
 
 El propietario puede ejecutar [consistencia.sql](../backend/src/test/sql/consistencia.sql) para revisar los estados, el historial, los saldos de contrato y el respaldo de las facturas en una transacción de solo lectura. Las facturas pendientes con diferencias requieren revisar su respaldo.

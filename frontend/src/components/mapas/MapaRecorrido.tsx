@@ -31,6 +31,7 @@ interface Props {
   paradas?: ParadaTrabajo[];
   trazado?: number[][];
   mapaDeParadas?: boolean;
+  extremosComparacion?: boolean;
   edicionParada?: EdicionParada;
   ordenMeta?: number;
   ordenActiva?: number;
@@ -46,6 +47,8 @@ const iconosMapa = {
   origen:
     '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/>',
   meta: '<path d="M4 21V4h16v12H4"/><path fill="currentColor" stroke="none" d="M4 4h5.33v6H4zm5.33 6h5.34v6H9.33zm5.34-6H20v6h-5.33z"/>',
+  anclaje: '<circle cx="12" cy="12" r="4"/>',
+  bandera: '<path d="M5 21V4m0 1c4-5 9 5 14 0v10c-5 5-10-5-14 0"/>',
   grifo:
     '<path d="M3 22h12M4 9h10m0 13V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18m10-9h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
 };
@@ -101,21 +104,29 @@ export function MapaParadas({
   );
 }
 
-function iconoParada(orden: number, esMeta: boolean, resaltada = false) {
+function iconoParada(
+  orden: number,
+  esMeta: boolean,
+  resaltada = false,
+  comparacion = false,
+) {
   const contenido = document.createElement("span");
   contenido.setAttribute("aria-hidden", "true");
-  if (esMeta) contenido.innerHTML = simboloMapa("meta");
+  const llegadaComparada = esMeta && comparacion;
+  if (esMeta)
+    contenido.innerHTML = simboloMapa(llegadaComparada ? "bandera" : "meta");
   else contenido.textContent = String(orden);
   return L.divIcon({
     className:
       "map-work-pin" +
       (esMeta ? " is-destination" : "") +
+      (llegadaComparada ? " is-comparison-arrival" : "") +
       (resaltada ? " is-highlighted" : ""),
     html: contenido,
     iconSize: [40, 44],
-    iconAnchor: [20, 34],
-    tooltipAnchor: [0, -31],
-    popupAnchor: [0, -29],
+    iconAnchor: llegadaComparada ? [20, 16] : [20, 34],
+    tooltipAnchor: [0, llegadaComparada ? -12 : -31],
+    popupAnchor: [0, llegadaComparada ? -12 : -29],
   });
 }
 
@@ -386,7 +397,7 @@ export function MapaGrifos(props: Props) {
       const titulo = esMeta ? "Meta del recorrido" : `Parada ${orden}`;
       const etiqueta = p.nombre.trim() ? `${titulo}: ${p.nombre}` : titulo;
       const marker = L.marker([p.latitud, p.longitud], {
-        icon: iconoParada(orden, esMeta, activa),
+        icon: iconoParada(orden, esMeta, activa, props.extremosComparacion),
         title: props.mapaDeParadas ? etiqueta : undefined,
         zIndexOffset: activa ? 800 : 600,
       }).addTo(grupo);
@@ -438,11 +449,13 @@ export function MapaGrifos(props: Props) {
                 true,
               )
             : L.divIcon({
-                className: "map-origin",
-                html: `<span class="map-start-marker">${simboloMapa("origen")}</span>`,
+                className: props.extremosComparacion
+                  ? "map-origin is-comparison-start"
+                  : "map-origin",
+                html: `<span class="map-start-marker">${simboloMapa(props.extremosComparacion ? "anclaje" : "origen")}</span>`,
                 iconSize: [44, 44],
-                iconAnchor: [22, 22],
-                popupAnchor: [0, -18],
+                iconAnchor: props.extremosComparacion ? [22, 40] : [22, 22],
+                popupAnchor: [0, props.extremosComparacion ? -33 : -18],
               }),
         }).addTo(map);
         pinPrincipal.current.getElement()?.setAttribute("aria-label", titulo);
@@ -558,6 +571,7 @@ export function MapaGrifos(props: Props) {
     props.ordenMeta,
     props.ordenActiva,
     props.mapaDeParadas,
+    props.extremosComparacion,
     puedeElegirParada,
     puedeEditarOrigen,
   ]);

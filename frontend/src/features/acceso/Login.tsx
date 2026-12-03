@@ -1,15 +1,22 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Fuel, Ticket } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, Eye, EyeOff, Fuel, Ticket } from "lucide-react";
 import { Field } from "@/components/formularios/campos";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
-import { login } from "@/lib/api";
+import { api, login } from "@/lib/api";
 import { contextoConsulta } from "@/lib/consultas";
 
 export default function Login() {
   const queries = useQueryClient();
+  const instalador = useQuery({
+    queryKey: ["instalador-windows"],
+    queryFn: ({ signal }) =>
+      api<boolean>("/api/publico/instalador-windows", undefined, signal),
+    staleTime: 60_000,
+    retry: false,
+  });
   const [usuario, setUsuario] = useState(""),
     [clave, setClave] = useState(""),
     [claveVisible, setClaveVisible] = useState(false),
@@ -120,6 +127,13 @@ export default function Login() {
             {busy ? "Ingresando" : "Ingresar"}
           </Button>
         </form>
+        {instalador.data && (
+          <Button asChild variant="outline" className="mt-3 w-full">
+            <a href="/api/publico/instalador-windows/descargar">
+              <Download aria-hidden="true" /> Descargar para Windows
+            </a>
+          </Button>
+        )}
       </main>
     </div>
   );

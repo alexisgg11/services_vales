@@ -3,6 +3,7 @@
 .local
 .vscode
 docs
+desktop
 **/.env
 **/.env.*
 **/node_modules

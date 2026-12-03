@@ -62,9 +62,7 @@ export interface Factura {
   numero: string;
   fecha_emision: string;
   total: number;
-  tickets: string[];
   asociado_por: number | null;
-  numero_completo?: string;
 }
 export interface Unidad {
   codigo: number;
@@ -122,7 +120,6 @@ export interface Cuenta {
     inicio: string;
     precio: number;
   }[];
-  facturas: Factura[];
 }
 export interface Contexto {
   cuenta: Cuenta;

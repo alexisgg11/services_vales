@@ -1,6 +1,5 @@
-import { BadgeCheck, CalendarDays, Fuel, X } from "lucide-react";
+import { BadgeCheck, CalendarDays, Fuel } from "lucide-react";
 import { ValeCard } from "@/components/vales/TarjetaVale";
-import { Button } from "@/components/ui/button";
 import { date, money, qty } from "@/lib/api";
 import type { Factura, Vale } from "@/lib/types";
 
@@ -8,7 +7,7 @@ export function DatosFactura({
   factura,
   grifo,
 }: {
-  factura: Factura;
+  factura: Pick<Factura, "cod_proveedor" | "fecha_emision">;
   grifo: string;
 }) {
   return (
@@ -37,12 +36,12 @@ export function TotalAsociacion({
   importe,
 }: {
   titulo: string;
-  importe?: number;
+  importe: number;
 }) {
   return (
     <div className="factura-total">
       <span>{titulo}</span>
-      <strong>{importe === undefined ? "—" : money(importe)}</strong>
+      <strong>{money(importe)}</strong>
     </div>
   );
 }
@@ -50,11 +49,9 @@ export function TotalAsociacion({
 export function ValesPorAsociar({
   vales,
   onOpen,
-  onQuitar,
 }: {
   vales: readonly Vale[];
   onOpen: (vale: Vale) => void;
-  onQuitar?: (vale: Vale) => void;
 }) {
   return (
     <ul className="factura-lote">
@@ -85,22 +82,6 @@ export function ValesPorAsociar({
                 </>,
               ],
             ]}
-            accionCabecera={
-              onQuitar && (
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  title="Quitar vale"
-                  aria-label={
-                    "Quitar vale " + vale.codigo_vale + " de la selección"
-                  }
-                  onClick={() => onQuitar(vale)}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              )
-            }
           />
         </li>
       ))}

@@ -1,10 +1,11 @@
 package com.servicesvales.modulos.facturacion.api;
 
-import com.servicesvales.compartido.api.LoteValesRequest;
 import com.servicesvales.modulos.facturacion.aplicacion.FacturacionService;
-import com.servicesvales.modulos.identidad.api.ContextoResponse;
 import java.security.Principal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 @RestController
 public class FacturacionController {
@@ -15,17 +16,12 @@ public class FacturacionController {
     this.service = service;
   }
 
-  @PostMapping({
-    "/api/facturas/{id}/vales",
-    "/api/v1/facturacion/facturas/{id}/vales",
-  })
-  public ContextoResponse asociar(
+  @GetMapping("/api/v1/facturacion/facturas")
+  public JsonNode buscar(
     Principal p,
-    @PathVariable long id,
-    @RequestBody LoteValesRequest r
+    @RequestParam String referencia,
+    @RequestParam(required = false) String proveedor
   ) {
-    return ContextoResponse.desde(
-      service.asociarFactura(p.getName(), id, r.aModelo())
-    );
+    return service.buscar(p.getName(), referencia, proveedor);
   }
 }

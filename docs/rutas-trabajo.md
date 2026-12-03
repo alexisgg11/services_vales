@@ -39,7 +39,7 @@ Con un costo constante por kilómetro, este criterio reduce el costo estimado de
 4. Para cada grifo se prueba su inserción antes de cada parada, conservando el orden de los trabajos. Se elige la inserción con menor distancia vial y, en empate, menor duración.
 5. El desvío adicional es la diferencia entre ese recorrido y el recorrido de trabajo original, con mínimo cero. No se supone un retorno al origen.
 6. El total comparativo es **importe del combustible solicitado + kilómetros adicionales × S/ 0.50**. Se ordena por ese total, luego por desvío y código de proveedor.
-7. El mapa dibuja el recorrido por el grifo recomendado. Una casa marca el origen, los números identifican las paradas intermedias y una bandera a cuadros indica la meta. Los grifos aparecen como surtidores.
+7. El mapa dibuja el recorrido por el grifo recomendado. Un pin rojo marca la partida, los números identifican las paradas intermedias y una bandera sobre fondo verde indica la llegada. Los grifos aparecen como surtidores.
 
 El importe del vale sigue siendo solamente el combustible. La comparación es una estimación, no una garantía de ahorro. Las distancias y duraciones corresponden a recorridos del perfil de conducción de OSRM; no consideran tráfico en tiempo real ni disponibilidad del vehículo para completar el recorrido. El sistema conserva la secuencia asignada por Jefatura y no reordena los trabajos.
 

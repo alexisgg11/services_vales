@@ -48,7 +48,8 @@ final class MigradorPostgres {
     "migraciones/20-despacho-guiado.sql",
     "migraciones/21-consistencia-operativa.sql",
     "migraciones/22-ubicaciones-centros-costo.sql",
-    "migraciones/23-rutas-quince-paradas.sql"
+    "migraciones/23-rutas-quince-paradas.sql",
+    "migraciones/24-factura-asociada-por-grifo.sql"
   );
 
   private MigradorPostgres() {}

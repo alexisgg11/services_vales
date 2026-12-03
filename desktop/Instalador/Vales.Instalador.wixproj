@@ -1,0 +1,7 @@
+<Project Sdk="WixToolset.Sdk/4.0.6">
+  <PropertyGroup>
+    <OutputName>Vales-Windows-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>ValesPublicacion=$(ValesPublicacion)</DefineConstants>
+  </PropertyGroup>
+</Project>
